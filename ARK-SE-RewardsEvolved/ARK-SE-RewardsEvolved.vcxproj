@@ -69,10 +69,13 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
+  <PropertyGroup>
+    <AseApiRoot Condition="'$(AseApiRoot)'=='' And Exists('$(MSBuildProjectDirectory)\..\..\ARK-Server-API\version\Core\Public')">$(MSBuildProjectDirectory)\..\..\ARK-Server-API</AseApiRoot>
+  </PropertyGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>C:\Users\avtoj\Source\Repos\ARK-Server-API\version\Core\Public;$(IncludePath)</IncludePath>
-    <LibraryPath>C:\Users\avtoj\Source\Repos\ARK-Server-API\out_lib;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(AseApiRoot)\version\Core\Public;$(IncludePath)</IncludePath>
+    <LibraryPath>$(AseApiRoot)\out_lib;$(LibraryPath)</LibraryPath>
     <TargetName>RewardsEvolved</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -144,15 +147,6 @@
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>ArkApi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
-    <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)PluginConfigs\config.json" "$(SolutionDir)$(IntermediateOutputPath)config.json"
-copy /Y "$(ProjectDir)PluginConfigs\PluginInfo.json" "$(SolutionDir)$(IntermediateOutputPath)PluginInfo.json"
-copy /Y "$(ProjectDir)PluginConfigs\config_help.json" "$(SolutionDir)$(IntermediateOutputPath)config_help.json"
-copy /Y "$(SolutionDir)$(IntermediateOutputPath)RewardsEvolved.lib" "$(SolutionDir)out_lib\RewardsEvolved.lib"</Command>
-    </PostBuildEvent>
-    <PostBuildEvent>
-      <Message>Copy Configs and libs</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Commands\Commands.cpp" />
@@ -173,6 +167,14 @@ copy /Y "$(SolutionDir)$(IntermediateOutputPath)RewardsEvolved.lib" "$(SolutionD
     <None Include="PluginConfigs\PluginInfo.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CopyReleaseFiles" AfterTargets="Build"
+          Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ItemGroup>
+      <ReleaseConfig Include="$(ProjectDir)PluginConfigs\config.json;$(ProjectDir)PluginConfigs\PluginInfo.json;$(ProjectDir)PluginConfigs\config_help.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ReleaseConfig)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(OutDir)$(TargetName).lib" DestinationFolder="$(SolutionDir)out_lib" SkipUnchangedFiles="true" />
+  </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
